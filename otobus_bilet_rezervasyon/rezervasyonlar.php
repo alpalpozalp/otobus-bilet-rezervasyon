@@ -1,0 +1,8 @@
+<?php
+require_once __DIR__ . "/business/RezervasyonService.php"; require_once __DIR__ . "/business/LookupService.php";
+$srv=new RezervasyonService(); $look=new LookupService(); $mesaj="";
+try{ if($_SERVER['REQUEST_METHOD']==='POST'){ if($_POST['islem']==='ekle'){ $srv->ekle([$_POST['kullanici_id']]); $mesaj='Rezervasyon oluşturuldu.'; } if($_POST['islem']==='sil'){ $srv->sil($_POST['rezervasyon_id']); $mesaj='Rezervasyon silindi.'; } }}catch(Exception $e){$mesaj='İşlem hatası: '.$e->getMessage();}
+$list=$srv->listele(); $kullanicilar=$look->kullanicilar(); include 'header.php'; ?>
+<h1>Rezervasyon Yönetimi</h1><?php if($mesaj) echo '<div class="message">'.htmlspecialchars($mesaj).'</div>'; ?>
+<div class="panel"><h2>Yeni Rezervasyon</h2><form method="post" class="form-grid small"><input type="hidden" name="islem" value="ekle"><label>Kullanıcı<select name="kullanici_id"><?php foreach($kullanicilar as $k) echo '<option value="'.$k['kullanici_id'].'">'.htmlspecialchars($k['ad'].' '.$k['soyad']).'</option>'; ?></select></label><button>Rezervasyon Aç</button></form></div>
+<div class="panel"><h2>Liste</h2><table><tr><th>ID</th><th>Kullanıcı</th><th>Tarih</th><th>Toplam</th><th>Durum</th><th>İşlem</th></tr><?php foreach($list as $r): ?><tr><td><?=$r['rezervasyon_id']?></td><td><?=htmlspecialchars($r['kullanici'])?></td><td><?=$r['rezervasyon_tarihi']?></td><td><?=$r['toplam_tutar']?> TL</td><td><?=htmlspecialchars($r['durum'])?></td><td><form method="post"><input type="hidden" name="islem" value="sil"><input type="hidden" name="rezervasyon_id" value="<?=$r['rezervasyon_id']?>"><button class="danger">Sil</button></form></td></tr><?php endforeach; ?></table></div><?php include 'footer.php'; ?>
